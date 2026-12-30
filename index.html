@@ -1,0 +1,369 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>LIM JUN LOY (LJL) · MLBB & Gaming Studio MEGA PRO</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div id="toastContainer"></div>
+
+  <div class="app">
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-badge">LJL</div>
+        <div>
+          <h1>LIM JUN LOY <span>· MLBB Studio MEGA PRO</span></h1>
+          <p>Editor Video + Auto Background Hero HD + Audio Mixer YouTube-Safe + Thumbnail + AI Hook + Auto-Clipper</p>
+        </div>
+      </div>
+      <nav class="nav-tabs">
+        <button type="button" class="tab-btn active" data-tab="editor">Studio Editor</button>
+        <button type="button" class="tab-btn" data-tab="fx">Filter & Visual FX</button>
+        <button type="button" class="tab-btn" data-tab="audio">Audio & Avatar LIVE</button>
+        <button type="button" class="tab-btn" data-tab="ai">AI Hook & Naskah</button>
+        <button type="button" class="tab-btn" data-tab="thumb">Thumbnail HD</button>
+        <button type="button" class="tab-btn" data-tab="history">Riwayat (<span id="histCount">0</span>)</button>
+      </nav>
+    </header>
+
+    <!-- TAB 1: STUDIO EDITOR -->
+    <section id="tab-editor" class="tab-pane active">
+      <div class="grid">
+        <div>
+          <div class="card">
+            <div class="card-title">
+              <span>1. Video, Background & Branding</span>
+              <span class="badge" id="heroBadge">AUTO BG · MIYA</span>
+            </div>
+            <div class="field">
+              <label>Upload Video Gameplay (MP4/WebM/MOV)</label>
+              <input type="file" id="videoInput" accept="video/*" />
+            </div>
+            <div class="row">
+              <div class="field">
+                <label>Background Manual (Opsional)</label>
+                <input type="file" id="bgInput" accept="image/*" />
+              </div>
+              <div class="field">
+                <label>Logo Channel / Watermark</label>
+                <input type="file" id="logoInput" accept="image/*" />
+              </div>
+            </div>
+            <div class="field">
+              <label>Judul Video (Ketik nama hero untuk auto-generate background)</label>
+              <input type="text" id="titleInput" value="MIYA SAVAGE MENIT 12! AUTO MANIAC" />
+              <div class="pills" id="heroPills"></div>
+            </div>
+            <div class="row" style="margin-bottom:12px;">
+              <button type="button" class="btn btn-cyan" id="btnAutoBg">Generate Background Hero</button>
+              <button type="button" class="btn btn-ghost" id="btnResetBg">Hapus BG Manual</button>
+            </div>
+            <div class="row">
+              <div class="field">
+                <label>Rasio Video</label>
+                <select id="ratioSelect">
+                  <option value="9:16">9:16 (Shorts / Reels / TikTok)</option>
+                  <option value="16:9">16:9 (YouTube Landscape)</option>
+                </select>
+              </div>
+              <div class="field">
+                <label>Gaya Avatar LIVE</label>
+                <select id="avatarStyle">
+                  <option value="neon">Cyber Neon</option>
+                  <option value="gold">Mythic Gold</option>
+                  <option value="crimson">Crimson Esports</option>
+                  <option value="off">Nonaktif</option>
+                </select>
+              </div>
+            </div>
+            <div class="field">
+              <label>Watermark Teks Channel</label>
+              <input type="text" id="watermarkInput" value="LIM JUN LOY · LJL" />
+            </div>
+            <div class="field">
+              <label>Hashtag (Tampil di Bawah Video)</label>
+              <input type="text" id="hashtagInput" value="#MobileLegends #MLBB #Miya #Savage #Shorts" />
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-title"><span>2. Auto-Clipper / Marker Momen</span></div>
+            <div class="row" style="margin-bottom:10px;">
+              <input type="text" id="markerLabel" placeholder="Contoh: SAVAGE MENIT 12" />
+              <button type="button" class="btn btn-gold" id="btnAddMarker">Tandai Momen</button>
+            </div>
+            <div class="marker-list" id="markerList"></div>
+          </div>
+
+          <div class="card">
+            <div class="card-title"><span>3. Target Durasi & Render</span></div>
+            <div class="field">
+              <label>Pilih Durasi Output</label>
+              <select id="durationPreset">
+                <option value="source">Ikuti Durasi Asli Video</option>
+                <option value="10" selected>10 Detik (Tes Cepat)</option>
+                <option value="15">15 Detik (Hook Cepat)</option>
+                <option value="30">30 Detik (Shorts Padat)</option>
+                <option value="60">60 Detik (1 Menit Penuh)</option>
+                <option value="600">10 Menit (Long-Form)</option>
+                <option value="1800">30 Menit (Match Penuh)</option>
+                <option value="3600">1 Jam (Live/Kompilasi)</option>
+                <option value="7200">2 Jam (Marathon)</option>
+                <option value="custom">Custom Jam & Menit</option>
+              </select>
+            </div>
+            <div class="row" id="customDurationRow" style="display:none;">
+              <div class="field">
+                <label>Jam</label>
+                <input type="number" id="customHours" min="0" max="12" value="0" />
+              </div>
+              <div class="field">
+                <label>Menit</label>
+                <input type="number" id="customMinutes" min="0" max="59" value="5" />
+              </div>
+            </div>
+            <div class="row" style="margin-bottom:10px;">
+              <button type="button" class="btn btn-primary" id="btnRender">Mulai Render Video</button>
+              <button type="button" class="btn btn-danger" id="btnStop" disabled>Stop & Simpan</button>
+            </div>
+            <div class="row">
+              <button type="button" class="btn btn-ghost" id="btnSaveConfig">Simpan Pengaturan</button>
+              <button type="button" class="btn btn-ghost" id="btnSnapshot">Screenshot Frame (.png)</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="card stage-wrap">
+          <div class="card-title" style="width:100%;">
+            <span>Live Preview Canvas</span>
+            <span id="liveTimer" class="badge">00:00:00</span>
+          </div>
+          <div class="canvas-shell">
+            <canvas id="studioCanvas" width="720" height="1280"></canvas>
+          </div>
+          <div class="progress"><div class="progress-fill" id="progressFill"></div></div>
+          <div class="status-bar">
+            <span id="statusText">Siap! Upload video gameplay lalu klik <strong>Mulai Render Video</strong>.</span>
+            <span id="resLabel">720 × 1280 · 30 FPS</span>
+          </div>
+          <div class="log-box" id="logBox"></div>
+          <div class="output-box" id="outputBox">
+            <strong style="color:#6ee7b7;">Render Selesai! Video Siap Diputar & Di-download</strong>
+            <video id="resultVideo" controls playsinline></video>
+            <div class="row">
+              <a id="downloadLink" class="btn btn-gold" download="ljl-mlbb-video.webm">Download Video</a>
+              <button type="button" class="btn btn-ghost" id="btnSaveHistory">Simpan ke Riwayat</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 2: FILTER & VISUAL FX -->
+    <section id="tab-fx" class="tab-pane">
+      <div class="grid">
+        <div class="card">
+          <div class="card-title"><span>Color Grading Gameplay</span></div>
+          <div class="field">
+            <label>Brightness</label>
+            <div class="range-wrap">
+              <input type="range" id="fxBright" min="50" max="150" value="100" />
+              <span class="range-val" id="fxBrightVal">100%</span>
+            </div>
+          </div>
+          <div class="field">
+            <label>Contrast</label>
+            <div class="range-wrap">
+              <input type="range" id="fxContrast" min="50" max="160" value="105" />
+              <span class="range-val" id="fxContrastVal">105%</span>
+            </div>
+          </div>
+          <div class="field">
+            <label>Saturation</label>
+            <div class="range-wrap">
+              <input type="range" id="fxSat" min="0" max="200" value="115" />
+              <span class="range-val" id="fxSatVal">115%</span>
+            </div>
+          </div>
+          <div class="field">
+            <label>Zoom Gameplay Frame</label>
+            <div class="range-wrap">
+              <input type="range" id="fxZoom" min="100" max="135" value="100" />
+              <span class="range-val" id="fxZoomVal">100%</span>
+            </div>
+          </div>
+          <div class="field">
+            <label>Overlay Vignette Gelap</label>
+            <div class="range-wrap">
+              <input type="range" id="fxVignette" min="0" max="80" value="25" />
+              <span class="range-val" id="fxVignetteVal">25%</span>
+            </div>
+          </div>
+          <button type="button" class="btn btn-ghost btn-block" id="btnResetFx">Reset Semua Filter</button>
+        </div>
+
+        <div class="card">
+          <div class="card-title"><span>Preset Warna Cepat</span></div>
+          <div class="pills" style="margin-bottom:14px;">
+            <button type="button" class="pill" data-fx="default">Default</button>
+            <button type="button" class="pill" data-fx="vivid">Esports Vivid</button>
+            <button type="button" class="pill" data-fx="cinematic">Cinematic Dark</button>
+            <button type="button" class="pill" data-fx="cyber">Neon Boost</button>
+            <button type="button" class="pill" data-fx="bw">Dramatic B&W</button>
+          </div>
+          <p class="muted-note">Semua efek filter di tab ini langsung diterapkan secara real-time di Live Preview Canvas dan ikut terekam ke dalam file video hasil render.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 3: AUDIO & AVATAR LIVE -->
+    <section id="tab-audio" class="tab-pane">
+      <div class="grid">
+        <div class="card">
+          <div class="card-title"><span>Audio Mixer (YouTube-Safe)</span></div>
+          <div class="field">
+            <label>Volume Suara Asli Gameplay</label>
+            <div class="range-wrap">
+              <input type="range" id="gameVol" min="0" max="150" value="100" />
+              <span class="range-val" id="gameVolVal">100%</span>
+            </div>
+          </div>
+          <div class="field">
+            <label>Musik Latar Bebas Hak Cipta (Synth Built-in)</label>
+            <select id="bgmSelect">
+              <option value="epic">Esports Epic Pulse (No Copyright)</option>
+              <option value="chill">Chill Gaming Ambient (No Copyright)</option>
+              <option value="lofi">Lo-Fi Stream Pad (No Copyright)</option>
+              <option value="cyber">Cyber Beat Arena (No Copyright)</option>
+              <option value="custom">Gunakan File MP3/WAV Sendiri</option>
+              <option value="none">Tanpa Musik Latar</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>Upload BGM Sendiri (MP3/WAV, Opsional)</label>
+            <input type="file" id="bgmInput" accept="audio/*" />
+          </div>
+          <div class="field">
+            <label>Volume Musik Latar (BGM)</label>
+            <div class="range-wrap">
+              <input type="range" id="bgmVol" min="0" max="100" value="35" />
+              <span class="range-val" id="bgmVolVal">35%</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-title"><span>Suara Karakter / Avatar LIVE</span></div>
+          <div class="field">
+            <label>Teks Intro / Komentar Live-Streamer (Bahasa Indonesia)</label>
+            <textarea id="voiceText" rows="4">Selamat datang di channel LIM JUN LOY! Jangan lupa like, share, dan subscribe untuk gameplay Mobile Legends terbaik!</textarea>
+          </div>
+          <div class="row">
+            <div class="field">
+              <label>Pilih Suara (Browser TTS)</label>
+              <select id="voiceSelect"></select>
+            </div>
+            <div class="field">
+              <label>Kecepatan Bicara</label>
+              <div class="range-wrap">
+                <input type="range" id="voiceRate" min="0.7" max="1.4" step="0.05" value="1.0" />
+                <span class="range-val" id="voiceRateVal">1.0x</span>
+              </div>
+            </div>
+          </div>
+          <div class="row">
+            <button type="button" class="btn btn-cyan" id="btnTestVoice">Tes Suara LIVE</button>
+            <button type="button" class="btn btn-ghost" id="btnStopVoice">Hentikan Suara</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 4: AI HOOK & NASKAH -->
+    <section id="tab-ai" class="tab-pane">
+      <div class="grid">
+        <div class="card">
+          <div class="card-title"><span>Generator Judul, Hook & Naskah MLBB</span></div>
+          <div class="field">
+            <label>Pilih Hero</label>
+            <select id="aiHeroSelect"></select>
+          </div>
+          <div class="field">
+            <label>Gaya Konten</label>
+            <select id="aiStyleSelect">
+              <option value="savage">Savage / Maniac Hype</option>
+              <option value="comeback">Epic Comeback Menit Akhir</option>
+              <option value="build">Build Tersakit & Tips Pro</option>
+              <option value="funny">Momen Kocak / Ngakak</option>
+            </select>
+          </div>
+          <button type="button" class="btn btn-primary btn-block" id="btnGenScript">Generate Hook & Naskah</button>
+        </div>
+
+        <div class="card">
+          <div class="card-title"><span>Hasil Hook & Naskah Siap Pakai</span></div>
+          <div class="field">
+            <label>Judul Clickbait</label>
+            <input type="text" id="aiTitleOut" readonly />
+          </div>
+          <div class="field">
+            <label>Naskah Voiceover / Komentar Live-Streamer</label>
+            <textarea id="aiScriptOut" rows="5" readonly></textarea>
+          </div>
+          <div class="field">
+            <label>Hashtag Rekomendasi</label>
+            <input type="text" id="aiTagOut" readonly />
+          </div>
+          <div class="row">
+            <button type="button" class="btn btn-cyan" id="btnApplyToStudio">Terapkan ke Studio & Avatar</button>
+            <button type="button" class="btn btn-ghost" id="btnCopyScript">Salin Naskah</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 5: THUMBNAIL HD -->
+    <section id="tab-thumb" class="tab-pane">
+      <div class="grid">
+        <div class="card">
+          <div class="card-title"><span>Desain Thumbnail HD (1280×720)</span></div>
+          <div class="field">
+            <label>Teks Utama Besar</label>
+            <input type="text" id="thumbTitle" value="MIYA SAVAGE!" />
+          </div>
+          <div class="field">
+            <label>Badge / Subjudul</label>
+            <input type="text" id="thumbBadge" value="BUILD TERSAKIT · MENIT 12" />
+          </div>
+          <button type="button" class="btn btn-cyan btn-block" id="btnRenderThumb" style="margin-bottom:10px;">Render Thumbnail HD</button>
+          <a id="thumbDownload" class="btn btn-gold btn-block" download="ljl-thumbnail.png">Download Thumbnail (.png)</a>
+        </div>
+        <div class="card stage-wrap">
+          <div class="card-title" style="width:100%;"><span>Preview Thumbnail 1280×720</span></div>
+          <canvas id="thumbCanvas" width="1280" height="720" style="max-width:100%; border-radius:14px; border:1px solid var(--border);"></canvas>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 6: RIWAYAT -->
+    <section id="tab-history" class="tab-pane">
+      <div class="card">
+        <div class="card-title">
+          <span>Riwayat Video Hasil Render</span>
+          <button type="button" class="btn btn-danger" id="btnClearHistory">Hapus Semua</button>
+        </div>
+        <div class="history-grid" id="historyGrid">
+          <p class="muted-note">Belum ada video tersimpan. Render video di tab Studio Editor.</p>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <video id="sourceVideo" playsinline muted style="display:none;"></video>
+  <audio id="customBgmAudio" loop style="display:none;"></audio>
+
+  <script src="app.js"></script>
+</body>
+</html>
